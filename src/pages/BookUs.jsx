@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { MessageCircle, Phone } from "lucide-react";
+import { MessageCircle, Phone, MapPin } from "lucide-react";
+import PageHeader from "../component/PageHeader";
 import { EVENT_TYPES, SITE, telLink, whatsappLink } from "../siteConfig";
 
 const emptyForm = {
@@ -12,8 +13,8 @@ const emptyForm = {
   message: "",
 };
 
-const inputClass =
-  "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200";
+const inputClass = "field";
+const labelClass = "mb-1.5 block text-sm font-medium text-navy-900";
 
 // Today's date as YYYY-MM-DD in local time, so past dates can't be picked.
 function todayISO() {
@@ -55,43 +56,70 @@ function BookUs() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-yellow-100 to-gray-200 pt-28 pb-16 px-4">
-      <div className="w-full max-w-xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold text-yellow-700 mb-3 text-center">Book Us</h1>
-        <p className="text-center text-gray-600 mb-8">
-          Tell us about your event. Your request is sent to us on WhatsApp so we can reply quickly.
-        </p>
+    <>
+      <PageHeader eyebrow="Book us" title="Tell us about your event.">
+        Fill in the form and it opens WhatsApp with your request written out, ready to send to us.
+      </PageHeader>
 
-        {sentLink ? (
-          <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
-            <p className="text-lg text-green-700 font-semibold">
-              Thank you! Your booking request is ready in WhatsApp — just press send.
-            </p>
-            <p className="mt-3 text-sm text-gray-600">
-              WhatsApp didn’t open?{" "}
-              <a href={sentLink} target="_blank" rel="noopener noreferrer" className="text-yellow-700 underline">
-                Open it here
-              </a>{" "}
-              or call us on{" "}
-              <a href={telLink} className="text-yellow-700 underline">
-                {SITE.phoneDisplay}
-              </a>
-              .
-            </p>
-            <button
-              type="button"
-              onClick={() => setSentLink(null)}
-              className="mt-6 text-yellow-700 hover:underline"
-            >
-              Submit another request
-            </button>
+      <section className="mx-auto grid max-w-6xl gap-16 px-6 py-16 lg:grid-cols-[1fr_2fr]">
+        <aside className="space-y-10 text-sm">
+          <div>
+            <p className="eyebrow">How it works</p>
+            <ol className="mt-5 space-y-5">
+              {[
+                ["Send your request", "Share the date, venue and what you have in mind."],
+                ["We talk it through", "We call or message you to discuss ideas and a quote."],
+                ["We set up", "Our team delivers and sets up everything on the day."],
+              ].map(([title, text], i) => (
+                <li key={title} className="flex gap-4">
+                  <span className="font-serif text-lg text-brand-600">{i + 1}</span>
+                  <div>
+                    <p className="font-medium text-navy-900">{title}</p>
+                    <p className="mt-1 leading-relaxed text-slate-500">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-xl p-6 space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
+          <div className="border-t border-slate-200 pt-8">
+            <p className="eyebrow">Prefer to talk?</p>
+            <a href={telLink} className="mt-4 flex items-center gap-3 font-medium text-navy-900 hover:text-brand-600">
+              <Phone size={16} className="text-brand-600" /> {SITE.phoneDisplay}
+            </a>
+            <p className="mt-3 flex items-center gap-3 text-slate-600">
+              <MapPin size={16} className="text-brand-600" /> {SITE.location}
+            </p>
+          </div>
+        </aside>
+
+        <div>
+          {sentLink ? (
+            <div className="rounded-sm border border-slate-200 p-10">
+              <p className="font-serif text-2xl text-navy-900">Thank you.</p>
+              <p className="mt-3 leading-relaxed text-slate-600">
+                Your booking request is ready in WhatsApp. Just press send and we’ll get back to you.
+              </p>
+              <p className="mt-4 text-sm text-slate-500">
+                WhatsApp didn’t open?{" "}
+                <a href={sentLink} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 underline">
+                  Open it here
+                </a>{" "}
+                or call{" "}
+                <a href={telLink} className="font-medium text-brand-600 underline">
+                  {SITE.phoneDisplay}
+                </a>
+                .
+              </p>
+              <button type="button" onClick={() => setSentLink(null)} className="btn-secondary mt-8">
+                Send another request
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label htmlFor="fullName" className="block text-gray-800 font-medium mb-1">
-                  Full Name *
+                <label htmlFor="fullName" className={labelClass}>
+                  Full name *
                 </label>
                 <input
                   id="fullName"
@@ -106,8 +134,8 @@ function BookUs() {
                 />
               </div>
               <div>
-                <label htmlFor="phone" className="block text-gray-800 font-medium mb-1">
-                  Phone Number *
+                <label htmlFor="phone" className={labelClass}>
+                  Phone number *
                 </label>
                 <input
                   id="phone"
@@ -123,12 +151,11 @@ function BookUs() {
                   required
                 />
               </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4">
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label htmlFor="eventType" className="block text-gray-800 font-medium mb-1">
-                  Event Type *
+                <label htmlFor="eventType" className={labelClass}>
+                  Event type *
                 </label>
                 <select
                   id="eventType"
@@ -143,8 +170,8 @@ function BookUs() {
                 </select>
               </div>
               <div>
-                <label htmlFor="eventDate" className="block text-gray-800 font-medium mb-1">
-                  Event Date *
+                <label htmlFor="eventDate" className={labelClass}>
+                  Event date *
                 </label>
                 <input
                   id="eventDate"
@@ -157,12 +184,11 @@ function BookUs() {
                   required
                 />
               </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4">
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label htmlFor="location" className="block text-gray-800 font-medium mb-1">
-                  Venue / Location
+                <label htmlFor="location" className={labelClass}>
+                  Venue or location
                 </label>
                 <input
                   id="location"
@@ -175,8 +201,8 @@ function BookUs() {
                 />
               </div>
               <div>
-                <label htmlFor="guests" className="block text-gray-800 font-medium mb-1">
-                  Number of Guests
+                <label htmlFor="guests" className={labelClass}>
+                  Number of guests
                 </label>
                 <input
                   id="guests"
@@ -189,12 +215,11 @@ function BookUs() {
                   placeholder="e.g. 150"
                 />
               </div>
-            </div>
-
-            <div>
-              <label htmlFor="message" className="block text-gray-800 font-medium mb-1">
-                Message
-              </label>
+              </div>
+              <div>
+                <label htmlFor="message" className={labelClass}>
+                  Message
+                </label>
               <textarea
                 id="message"
                 name="message"
@@ -204,26 +229,19 @@ function BookUs() {
                 className={inputClass}
                 placeholder="Colours, theme, services you need (rentals, ushering, planning)..."
               />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 rounded-lg transition"
-            >
-              <MessageCircle size={20} />
-              Send Booking Request via WhatsApp
-            </button>
-
-            <p className="text-center text-sm text-gray-600">
-              Prefer to talk?{" "}
-              <a href={telLink} className="inline-flex items-center gap-1 text-yellow-700 font-medium hover:underline">
-                <Phone size={14} /> Call {SITE.phoneDisplay}
-              </a>
-            </p>
-          </form>
-        )}
-      </div>
-    </div>
+              </div>
+              <div className="flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-500">Fields marked * are required.</p>
+                <button type="submit" className="btn-primary">
+                  <MessageCircle size={18} />
+                  Send request on WhatsApp
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
+    </>
   );
 }
 

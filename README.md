@@ -14,7 +14,7 @@ A modern, responsive website for **Randy Decor** — an event decoration and sty
 
 Business details (phone number, location, event types) live in `src/siteConfig.js`.
 
-Responsive layout, smooth transitions, and a consistent yellow/gold accent theme tailored for an events brand.
+Responsive layout, smooth transitions, and a a white and navy-blue theme with small amber accents.
 
 ---
 
