@@ -9,8 +9,10 @@ A modern, responsive website for **Randy Decor** — an event decoration and sty
 - **Home** — Full-screen hero with image slideshow and clear call-to-action
 - **About** — Company story, values, and team/service highlights
 - **Gallery** — Pexels-style photo grid with category filters: Wedding, Marriage, Birthday, Funeral, Private Parties, Naming Ceremonies, Corporate Events
-- **Shop** — Product or package offerings
-- **Book Us** — Contact/booking flow for event inquiries
+- **Reviews** — Client testimonials
+- **Book Us** — Booking form that sends the request to Randy's Decor on WhatsApp
+
+Business details (phone number, location, event types) live in `src/siteConfig.js`.
 
 Responsive layout, smooth transitions, and a consistent yellow/gold accent theme tailored for an events brand.
 
@@ -25,7 +27,6 @@ Responsive layout, smooth transitions, and a consistent yellow/gold accent theme
 | Styling    | [Tailwind CSS](https://tailwindcss.com/) 4 |
 | Routing    | [React Router](https://reactrouter.com/) 7 |
 | Icons      | [Lucide React](https://lucide.dev/) |
-| 3D (optional) | [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) + [Drei](https://github.com/pmndrs/drei) |
 
 ---
 
@@ -66,13 +67,20 @@ randy-decor/
 │   ├── App.jsx           # Routes and app shell
 │   ├── main.jsx          # Entry point
 │   ├── layouts/          # Root layout (e.g. nav + footer)
-│   ├── pages/            # Home, About, Gallery, Shop, BookUs
-│   ├── component/        # Reusable UI (e.g. NavBar)
+│   ├── pages/            # Home, About, Gallery, Reviews, BookUs, NotFound
+│   ├── component/        # Reusable UI (NavBar, Footer, ScrollToTop)
+│   ├── siteConfig.js     # Phone number, location, event types
 │   └── assets/           # Images and static files
 ├── public/
 ├── package.json
 └── README.md
 ```
+
+---
+
+## Deploying
+
+The site uses client-side routing. `public/_redirects` (Netlify) and `vercel.json` (Vercel) send every path to `index.html`, so refreshing a page such as `/gallery` works.
 
 ---
 

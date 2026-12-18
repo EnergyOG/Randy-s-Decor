@@ -15,7 +15,7 @@ function Home() {
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
-    }, 2500); // change every 6s
+    }, 5000); // change every 5s
 
     return () => clearInterval(interval);
   }, [images.length]);

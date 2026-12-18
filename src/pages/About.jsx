@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import image1 from "../assets/pexels-fauxels-3184398.jpg";
+import { SITE, telLink } from "../siteConfig";
 function About() {
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-yellow-50 via-yellow-100 to-gray-200 pt-18 overflow-hidden">
@@ -103,7 +105,7 @@ function About() {
       </style>
       
       <div>
-        <img src={image1} alt="About Us" className="w-full h-[250px] sm:h-[350px] md:h-[500px] object-cover object-top" />
+        <img src={image1} alt="The Randy’s Decor team" className="w-full h-[250px] sm:h-[350px] md:h-[500px] object-cover object-top" />
       </div>
       <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-white to-yellow-100 py-20 px-6">
         <div className="max-w-6xl mx-auto">
@@ -158,10 +160,16 @@ function About() {
                 {/* Contact Card */}
                 <div className="bg-yellow-600 text-white rounded-2xl p-6 shadow-lg">
                   <h3 className="text-xl font-semibold mb-2">Contact Us</h3>
-                  <p className="text-2xl font-bold">+233 24 666 402</p>
+                  <a href={telLink} className="block text-2xl font-bold hover:underline">{SITE.phoneDisplay}</a>
                   <p className="mt-2 text-yellow-100">
                     Let us make your next event beautiful and unforgettable.
                   </p>
+                  <Link
+                    to="/book-us"
+                    className="mt-4 inline-block px-5 py-2 rounded-full bg-white text-yellow-700 font-semibold hover:bg-yellow-50 transition"
+                  >
+                    Book Your Event
+                  </Link>
                 </div>
 
               </div>
@@ -213,9 +221,6 @@ function About() {
           </div>
 
         </div>
-      </div>
-      <div className="w-full text-center py-4 bottom-0 left-0 bg-white/70 text-gray-700 text-sm z-50 shadow-inner">
-        Randy&apos;s Decor © 2026 &nbsp;|&nbsp; All rights reserved &nbsp;|&nbsp; Privacy Policy &nbsp;|&nbsp; Terms of Service &nbsp;|&nbsp; Contact Us &nbsp;|&nbsp; Follow Us
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import img1 from "../assets/gallery/178b7845-7a7d-4b6b-b231-de5659040def.jpg";
 import img2 from "../assets/gallery/91668493-6168-49e5-8d3e-724fa76cfa92.jpg"
 import img3 from "../assets/gallery/evelina-friman-hw_sKmjb0ns-unsplash.jpg"
@@ -121,7 +122,7 @@ const galleryItems = [
   {
     id: 16,
     title: "Elegant Wedding Table Decor",
-    category: "Private Parties",
+    category: "Wedding",
     image: img16,
   },
   {
@@ -139,6 +140,34 @@ function Gallery() {
     activeCategory === "All"
       ? galleryItems
       : galleryItems.filter((item) => item.category === activeCategory);
+
+  // Index into filteredItems of the photo open in the lightbox, or null.
+  const [openIndex, setOpenIndex] = useState(null);
+  const close = useCallback(() => setOpenIndex(null), []);
+  const step = useCallback(
+    (dir) =>
+      setOpenIndex((i) =>
+        i === null ? i : (i + dir + filteredItems.length) % filteredItems.length
+      ),
+    [filteredItems.length]
+  );
+
+  useEffect(() => {
+    if (openIndex === null) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [openIndex, close, step]);
+
+  const openItem = openIndex === null ? null : filteredItems[openIndex];
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-yellow-50 via-yellow-100 to-gray-200 pt-24 overflow-hidden">
@@ -185,9 +214,8 @@ function Gallery() {
             Gallery
           </h1>
           <p className="text-gray-600 max-w-2xl">
-            Browse our event decor portfolio, curated in categories just like
-            Pexels to help you quickly find inspiration for your special
-            moments.
+            Browse our event decor portfolio by category and tap any photo to
+            view it full size.
           </p>
         </div>
 
@@ -198,7 +226,10 @@ function Gallery() {
               <button
                 key={category}
                 type="button"
-                onClick={() => setActiveCategory(category)}
+                onClick={() => {
+                  setActiveCategory(category);
+                  setOpenIndex(null);
+                }}
                 className={`flex-shrink-0 px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200 ${
                   activeCategory === category
                     ? "bg-yellow-500 text-white border-yellow-500 shadow-sm"
@@ -213,15 +244,20 @@ function Gallery() {
 
         {/* Pexels-style responsive grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {filteredItems.map((item) => (
-            <article
+          {filteredItems.map((item, idx) => (
+            <button
+              type="button"
               key={item.id}
-              className="group relative overflow-hidden rounded-2xl bg-gray-900 shadow-md hover:shadow-xl transition-shadow duration-300"
+              onClick={() => setOpenIndex(idx)}
+              aria-label={`View ${item.title}`}
+              className="group relative overflow-hidden rounded-2xl bg-gray-900 shadow-md hover:shadow-xl transition-shadow duration-300 text-left cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400"
             >
               <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[3/4] overflow-hidden">
                 <img
                   src={item.image}
                   alt={item.title}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transform transition-transform duration-500 group-hover:scale-105"
                 />
 
@@ -245,13 +281,68 @@ function Gallery() {
                   </div>
                 </div>
               </div>
-            </article>
+            </button>
           ))}
         </div>
       </div>
-      <div className="w-full text-center py-4 bottom-0 left-0 bg-white/70 text-gray-700 text-sm z-50 shadow-inner">
-        Randy&apos;s Decor © 2026 &nbsp;|&nbsp; All rights reserved &nbsp;|&nbsp; Privacy Policy &nbsp;|&nbsp; Terms of Service &nbsp;|&nbsp; Contact Us &nbsp;|&nbsp; Follow Us
-      </div>
+
+      {openItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={openItem.title}
+          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
+          onClick={close}
+        >
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20"
+          >
+            <X size={28} />
+          </button>
+          {filteredItems.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  step(-1);
+                }}
+                aria-label="Previous photo"
+                className="absolute left-2 sm:left-6 p-2 rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <ChevronLeft size={32} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  step(1);
+                }}
+                aria-label="Next photo"
+                className="absolute right-2 sm:right-6 p-2 rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <ChevronRight size={32} />
+              </button>
+            </>
+          )}
+          <figure className="max-w-5xl w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={openItem.image}
+              alt={openItem.title}
+              className="max-h-[80vh] w-auto rounded-xl object-contain"
+            />
+            <figcaption className="mt-4 text-center text-white">
+              <span className="font-semibold">{openItem.title}</span>
+              <span className="ml-2 text-sm text-gray-300">
+                {openItem.category} · {openIndex + 1} / {filteredItems.length}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </div>
   );
 }
