@@ -15,6 +15,14 @@
   --color-brand-50: #f2f6ff;
   --color-brand-100: #e3ebfd;
   --color-accent-500: #e0a526;
+
+  /* Slow camera-like drift for the home hero photo. */
+  --animate-hero-drift: heroDrift 26s ease-in-out infinite alternate;
+  @keyframes heroDrift {
+    0% { transform: scale(1) translate3d(0, 0, 0); }
+    50% { transform: scale(1.06) translate3d(-1.5%, -1%, 0); }
+    100% { transform: scale(1.1) translate3d(1.5%, -2%, 0); }
+  }
 }
 
 html {
@@ -49,6 +57,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .animate-hero-drift { animation: none !important; }
 }
 
 /* Button for use on dark backgrounds. */

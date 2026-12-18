@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import img2 from "../assets/pexels-ywanphoto-57980.jpg";
-import img3 from "../assets/max-titov-9VNiKIWDWs0-unsplash.jpg";
-import img4 from "../assets/pexels-jdgromov-4717558.jpg";
-import img5 from "../assets/vaibhav-nagare-0ci9am-l-Dk-unsplash copy.jpg";
+import heroImage from "../assets/max-titov-9VNiKIWDWs0-unsplash.jpg";
 import { GALLERY, CATEGORY_DOT } from "../data/gallery";
 import { REVIEWS } from "../data/reviews";
 import Stars from "../component/Stars";
-
-const slides = [img2, img3, img4, img5];
 
 const services = [
   { name: "Weddings", category: "Wedding", text: "Ceremony arches, aisles, receptions and head tables." },
@@ -25,13 +20,69 @@ const avgRating = (REVIEWS.reduce((sum, r) => sum + r.rating, 0) / REVIEWS.lengt
 
 const featured = [GALLERY[0], GALLERY[1], GALLERY[2], GALLERY[4]];
 
-function Home() {
-  const [index, setIndex] = useState(0);
+// Depth effect for the hero photo: it moves slower than the page when you
+// scroll and zooms in slightly, and on devices with a mouse it shifts a little
+// towards the pointer. Turned off for people who prefer reduced motion.
+function useHeroDepth() {
+  const ref = useRef(null);
 
   useEffect(() => {
-    const id = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
-    return () => clearInterval(id);
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    let scrollY = window.scrollY;
+    let pointerX = 0; // -1 (left) to 1 (right)
+    let pointerY = 0; // -1 (top) to 1 (bottom)
+    let currentX = 0;
+    let currentY = 0;
+    let frame = null;
+
+    const render = () => {
+      // Ease towards the pointer so the movement feels smooth.
+      currentX += (pointerX - currentX) * 0.08;
+      currentY += (pointerY - currentY) * 0.08;
+      const height = window.innerHeight;
+      const progress = Math.min(scrollY / height, 1);
+      const translateY = scrollY * 0.4 + currentY * -14;
+      const translateX = currentX * -18;
+      const scale = 1.15 + progress * 0.1;
+      el.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
+
+      const settling = Math.abs(pointerX - currentX) > 0.001 || Math.abs(pointerY - currentY) > 0.001;
+      frame = settling ? requestAnimationFrame(render) : null;
+    };
+    const schedule = () => {
+      if (frame === null) frame = requestAnimationFrame(render);
+    };
+
+    const onScroll = () => {
+      scrollY = window.scrollY;
+      // No need to animate once the hero is off screen.
+      if (scrollY < window.innerHeight * 1.2) schedule();
+    };
+    const onPointerMove = (e) => {
+      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+      if (window.scrollY < window.innerHeight) schedule();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (finePointer) window.addEventListener("pointermove", onPointerMove, { passive: true });
+    render();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointerMove);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, []);
+
+  return ref;
+}
+
+function Home() {
+  const heroImageRef = useHeroDepth();
 
   const review = REVIEWS[0];
 
@@ -39,17 +90,18 @@ function Home() {
     <>
       {/* Hero */}
       <section className="relative flex min-h-[92vh] items-end overflow-hidden bg-navy-950">
-        {slides.map((img, i) => (
+        {/* Outer layer drifts slowly on its own; the photo inside follows scroll and mouse. */}
+        <div className="absolute inset-0 animate-hero-drift will-change-transform">
           <img
-            key={img}
-            src={img}
+            ref={heroImageRef}
+            src={heroImage}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms]"
-            style={{ opacity: i === index ? 1 : 0 }}
-            fetchPriority={i === 0 ? "high" : "low"}
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover will-change-transform"
+            style={{ transform: "scale(1.15)" }}
           />
-        ))}
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-navy-950/30" />
 
         <div className="relative mx-auto w-full max-w-6xl px-6 pb-20 pt-40">
@@ -74,14 +126,6 @@ function Home() {
             </Link>
           </div>
 
-          <div className="mt-16 flex gap-2" aria-hidden="true">
-            {slides.map((img, i) => (
-              <span
-                key={img}
-                className={`h-0.5 w-8 transition-colors ${i === index ? "bg-white" : "bg-white/30"}`}
-              />
-            ))}
-          </div>
         </div>
       </section>
 
