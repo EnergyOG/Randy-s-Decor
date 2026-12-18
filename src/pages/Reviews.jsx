@@ -43,7 +43,7 @@ const reviews = [
   },
 ];
 
-function Shop() {
+function Reviews() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-yellow-100 to-gray-200 pt-24">
       <div className="max-w-5xl mx-auto px-6 py-12">
@@ -93,4 +93,4 @@ function Shop() {
   );
 }
 
-export default Shop;
+export default Reviews;
