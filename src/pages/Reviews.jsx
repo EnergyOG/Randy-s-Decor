@@ -1,95 +1,50 @@
-const reviews = [
-  {
-    name: "Amaka & Chidi",
-    event: "Wedding Reception",
-    rating: 5,
-    quote:
-      "Randy Decor transformed our hall into a dreamy, elegant space. Every guest kept asking who did our decor.",
-  },
-  {
-    name: "Bola Adeyemi",
-    event: "40th Birthday Party",
-    rating: 5,
-    quote:
-      "Professional, creative and on time. They handled everything so well that I could just relax and enjoy my day.",
-  },
-  {
-    name: "Kofi Mensah",
-    event: "Corporate End-of-Year Party",
-    rating: 4.5,
-    quote:
-      "The ambience matched our brand perfectly. Classy, modern and very Instagram-worthy. Highly recommended.",
-  },
-  {
-    name: "The Johnson Family",
-    event: "Naming Ceremony",
-    rating: 5,
-    quote:
-      "Soft colours, beautiful florals and a warm, intimate setup. They paid attention to every small detail.",
-  },
-  {
-    name: "Blessing Okoro",
-    event: "Private Dinner Party",
-    rating: 4.5,
-    quote:
-      "From the candles to the table runners, everything looked luxurious. My guests were blown away.",
-  },
-  {
-    name: "Tunde A.",
-    event: "Funeral Celebration of Life",
-    rating: 5,
-    quote:
-      "Tasteful and respectful. They created an atmosphere that truly celebrated our loved one’s memory.",
-  },
-];
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import PageHeader from "../component/PageHeader";
+import Stars from "../component/Stars";
+import { REVIEWS } from "../data/reviews";
 
 function Reviews() {
+  const average = REVIEWS.reduce((sum, r) => sum + r.rating, 0) / REVIEWS.length;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-yellow-100 to-gray-200 pt-24">
-      <div className="max-w-5xl mx-auto px-6 py-12">
-        <div className="mb-8">
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-yellow-700 mb-3">
-            Reviews
-          </h1>
-          <p className="text-gray-700 max-w-2xl">
-            Hear from clients who trusted <span className="font-semibold">Randy's Decor</span>{" "}
-            with their most important moments.
-          </p>
+    <>
+      <PageHeader eyebrow="Reviews" title="What our clients say.">
+        Words from people who trusted us with their weddings, birthdays and celebrations.
+      </PageHeader>
+
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <div className="flex items-center gap-4 border-b border-slate-200 pb-10">
+          <span className="font-serif text-5xl text-navy-900">{average.toFixed(1)}</span>
+          <div>
+            <Stars rating={average} size={18} />
+            <p className="mt-1 text-sm text-slate-500">Average from {REVIEWS.length} reviews</p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {reviews.map((review) => (
-            <article
-              key={review.name + review.event}
-              className="bg-white/90 rounded-2xl shadow-md border border-yellow-100 p-6 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {review.name}
-                    </h3>
-                    <p className="text-sm text-yellow-700 font-medium">
-                      {review.event}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 text-yellow-500 text-sm font-semibold">
-                    <span>{"★".repeat(Math.floor(review.rating))}</span>
-                    {review.rating % 1 !== 0 && <span>☆</span>}
-                    <span className="ml-1 text-xs text-gray-500">
-                      {review.rating.toFixed(1)}/5
-                    </span>
-                  </div>
-                </div>
-                <p className="text-gray-700 text-sm leading-relaxed">
-                  “{review.quote}”
-                </p>
-              </div>
-            </article>
+        <div className="grid gap-x-16 md:grid-cols-2">
+          {REVIEWS.map((review) => (
+            <figure key={review.name + review.event} className="border-b border-slate-200 py-10">
+              <Stars rating={review.rating} />
+              <blockquote className="mt-5 font-serif text-xl leading-relaxed text-navy-900">
+                “{review.quote}”
+              </blockquote>
+              <figcaption className="mt-5 text-sm">
+                <span className="font-medium text-navy-900">{review.name}</span>
+                <span className="text-slate-500"> · {review.event}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
-      </div>
-    </div>
+
+        <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-sm bg-brand-50 p-10 md:flex-row md:items-center">
+          <p className="font-serif text-2xl text-navy-900">Ready to plan yours?</p>
+          <Link to="/book-us" className="btn-primary">
+            Book a consultation <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
 
