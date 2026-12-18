@@ -5,7 +5,10 @@
 @theme {
   --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+}
 
+/* Brand colours. "static" makes Tailwind always output these variables. */
+@theme static {
   /* Brand: deep navy and a clear blue, with amber as a small accent. */
   --color-navy-950: #071630;
   --color-navy-900: #0b2148;
